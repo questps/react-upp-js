@@ -1,3 +1,4 @@
+import React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { PaymentWidgetResult, createPaymentWidget, loadQuestUppScript } from "../utils/loadQuestUppScript";
 
@@ -11,7 +12,13 @@ export interface CreditCardTokenProps {
   environment: "sandbox" | "production";
 }
 
-export default function CreditCardToken({ getToken, environment, uppPublicToken, handleInvalid, handleSubmit }: CreditCardTokenProps) {
+export default function CreditCardToken({
+  getToken,
+  environment,
+  uppPublicToken,
+  handleInvalid,
+  handleSubmit,
+}: CreditCardTokenProps) {
   const [paymentWidgetResult, setPaymentWidgetResult] = useState<PaymentWidgetResult>();
 
   useEffect(() => {
@@ -27,12 +34,14 @@ export default function CreditCardToken({ getToken, environment, uppPublicToken,
   const initialiseWidget = useCallback(async (ref: HTMLDivElement | null) => {
     if (!ref) return;
     await loadQuestUppScript(environment);
-    setPaymentWidgetResult(await createPaymentWidget(ref, uppPublicToken, {
-      invalidElement: undefined,
-      skipFormHandling: true,
-      handleInvalid,
-      handleSubmit
-    }));
+    setPaymentWidgetResult(
+      await createPaymentWidget(ref, uppPublicToken, {
+        invalidElement: undefined,
+        skipFormHandling: true,
+        handleInvalid,
+        handleSubmit,
+      })
+    );
   }, []);
 
   return (

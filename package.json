@@ -1,6 +1,6 @@
 {
-  "name": "react-upp-js",
-  "version": "1.0.0",
+  "name": "@questps/react-upp-js",
+  "version": "0.0.0",
   "description": "Quest React payment library for UPP",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
@@ -9,6 +9,7 @@
     "access": "public"
   },
   "scripts": {
+    "lint": "eslint src",
     "build": "rollup -c --bundleConfigAsCjs",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
@@ -21,6 +22,7 @@
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^1.3.4",
+    "@eslint/js": "^9.2.0",
     "@rollup/plugin-commonjs": "^25.0.7",
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@rollup/plugin-terser": "^0.4.4",
@@ -33,6 +35,12 @@
     "@storybook/react-vite": "^8.0.10",
     "@storybook/test": "^8.0.10",
     "@types/react": "^18.3.1",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.1.3",
+    "eslint-plugin-react": "^7.34.1",
+    "globals": "^15.1.0",
+    "prettier": "^3.2.5",
     "react": "^18.3.1",
     "rollup": "^4.17.2",
     "rollup-plugin-dts": "^6.1.0",
@@ -40,6 +48,7 @@
     "rollup-plugin-postcss": "^4.0.2",
     "storybook": "^8.0.10",
     "tslib": "^2.6.2",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "typescript-eslint": "^7.8.0"
   }
 }

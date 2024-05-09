@@ -1,19 +1,13 @@
 const SCRIPT_ID = "upp-credit-card-script";
 const PRODUCTION_URL = "https://cards.upp.qps.io/js/widget-v1.js";
-const SANDBOX_URL =
-  "https://cards.sandbox.upp.qps.io/js/widget-v1.js";
+const SANDBOX_URL = "https://cards.sandbox.upp.qps.io/js/widget-v1.js";
 
 export function loadQuestUppScript(environment: "sandbox" | "production") {
   return new Promise<void>((resolve, reject) => {
     const url = environment === "sandbox" ? SANDBOX_URL : PRODUCTION_URL;
-    const existingScript = document.getElementById(
-      SCRIPT_ID
-    ) as HTMLScriptElement | null;
+    const existingScript = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
     if (existingScript) {
-      if (existingScript.src !== url)
-        reject(
-          new Error("Script is loaded but with a different environment or URL")
-        );
+      if (existingScript.src !== url) reject(new Error("Script is loaded but with a different environment or URL"));
       resolve();
     }
 
@@ -21,9 +15,10 @@ export function loadQuestUppScript(environment: "sandbox" | "production") {
     script.id = SCRIPT_ID;
     script.src = url;
     script.onload = async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       if ((window as any).__questPaymentWidget?.questPaymentWidget) resolve();
       else reject("JS failed to load");
-    }
+    };
     document.head.appendChild(script);
   });
 }
@@ -51,11 +46,22 @@ export interface PaymentWidgetResult {
   widgetIsLoaded: Promise<void>;
 }
 
+export interface CreatePaymentWidget {
+  fieldName?: string;
+  handleInvalid?: (error: string) => void;
+  handleSubmit?: () => void;
+  invalidElement?: string;
+  focusClass?: string;
+  invalidClass?: string;
+  skipFormHandling?: boolean;
+}
+
 export function createPaymentWidget(
   selector: string | HTMLDivElement,
   publicKey: string,
-  options?: any
+  options?: CreatePaymentWidget
 ): PaymentWidgetResult {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const questWidget = (window as any).__questPaymentWidget?.questPaymentWidget;
   if (!questWidget) throw new Error("Quest widget not loaded");
   return questWidget(selector, publicKey, options);
