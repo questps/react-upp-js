@@ -26,6 +26,11 @@ const meta = {
       description:
         "When specified the method will be called with a method which fetches the token. You would store this value in your parent component",
     },
+    getFocus: {
+      type: "function",
+      description:
+        "When specified the method will be called with a method which focuses the widget. You would store this value in your parent component",
+    },
     uppPublicToken: { type: "string", description: "The public token to use for the UPP widget" },
     handleInvalid: {
       type: "function",
@@ -33,9 +38,10 @@ const meta = {
         "Called when the widget is validated and a field is invalid. The first parameter will be the error string",
     },
     handleSubmit: { type: "function", description: "Called when the widget is submitted" },
+    autoFocus: { type: "boolean", description: "If true the widget will be focused on load" },
   },
   // Use `fn` to spy on the onClick arg, which will appear in the actions panel once invoked: https://storybook.js.org/docs/essentials/actions#action-args
-  args: { getToken: fn(), handleInvalid: fn(), handleSubmit: fn() },
+  args: { getToken: fn(), handleInvalid: fn(), handleSubmit: fn(), getFocus: fn() },
 } satisfies Meta<typeof CreditCardToken>;
 
 export default meta;
@@ -46,5 +52,6 @@ export const Sandbox: Story = {
   args: {
     environment: "sandbox",
     uppPublicToken: "",
+    autoFocus: true,
   },
 };

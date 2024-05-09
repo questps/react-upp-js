@@ -4,7 +4,7 @@
   "description": "Quest React payment library for UPP",
   "main": "dist/cjs/index.js",
   "module": "dist/esm/index.js",
-  "types": "dist/index.d.ts",
+  "types": "dist/types.d.ts",
   "publishConfig": {
     "access": "public"
   },

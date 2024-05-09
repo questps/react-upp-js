@@ -4,12 +4,16 @@ import { PaymentWidgetResult, createPaymentWidget, loadQuestUppScript } from "..
 
 export type CreditCardTokenCallback = () => Promise<string>;
 
+export type FocusCallback = () => void;
+
 export interface CreditCardTokenProps {
   getToken?: (callback: CreditCardTokenCallback) => void;
   handleInvalid?: (error: string) => void;
   handleSubmit?: () => void;
   uppPublicToken: string;
   environment: "sandbox" | "production";
+  autoFocus?: boolean;
+  getFocus?: (callback: FocusCallback) => void;
 }
 
 export default function CreditCardToken({
@@ -18,6 +22,8 @@ export default function CreditCardToken({
   uppPublicToken,
   handleInvalid,
   handleSubmit,
+  getFocus,
+  autoFocus,
 }: CreditCardTokenProps) {
   const [paymentWidgetResult, setPaymentWidgetResult] = useState<PaymentWidgetResult>();
 
@@ -31,23 +37,36 @@ export default function CreditCardToken({
     });
   }, [getToken, paymentWidgetResult?.getToken]);
 
+  useEffect(() => {
+    if (!getFocus) return;
+    getFocus(async () => {
+      const waitForReady = paymentWidgetResult?.widgetIsLoaded;
+      if (!waitForReady) throw new Error("Widget not initialised");
+      await waitForReady;
+      return await paymentWidgetResult.focus();
+    });
+  }, [getFocus, paymentWidgetResult?.focus]);
+
   const initialiseWidget = useCallback(async (ref: HTMLDivElement | null) => {
     if (!ref) return;
     await loadQuestUppScript(environment);
-    setPaymentWidgetResult(
-      await createPaymentWidget(ref, uppPublicToken, {
-        invalidElement: undefined,
-        skipFormHandling: true,
-        handleInvalid,
-        handleSubmit,
-      })
-    );
+    const fetchedPaymentWidgetResult = await createPaymentWidget(ref, uppPublicToken, {
+      invalidElement: undefined,
+      skipFormHandling: true,
+      handleInvalid,
+      handleSubmit,
+    });
+    setPaymentWidgetResult(fetchedPaymentWidgetResult);
+
+    if (autoFocus) {
+      fetchedPaymentWidgetResult.focus();
+    }
   }, []);
 
   return (
     <div style={{ position: "relative" }} className="financial-card-token">
       {!paymentWidgetResult && (
-        <div className="quest-financial-widget-placeholder">
+        <div className="widget">
           <div style={{ background: "#e9eaec", width: 85, height: 16 }} />
           <div style={{ display: "flex", gap: 20, marginTop: 18 }}>
             <div style={{ background: "#e9eaec", width: 80, height: 16 }} />

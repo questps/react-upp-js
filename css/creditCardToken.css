@@ -1,5 +1,11 @@
+.financial-card-token {
+  width: 100%;
+  max-width: 350px;
+  min-height: 77px;
+  display: inline-block;
+}
+
 .financial-card-token > .widget {
-  display: block;
   width: 100%;
   padding: 0.375rem 0.75rem;
   font-size: 1rem;
@@ -9,7 +15,9 @@
   background-clip: padding-box;
   border: 1px solid #ced4da;
   border-radius: 0.25rem;
-  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
 }
 
 .financial-card-token .quest-financial-card-focus {
