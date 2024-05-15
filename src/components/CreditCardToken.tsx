@@ -10,10 +10,11 @@ export interface CreditCardTokenProps {
   getToken?: (callback: CreditCardTokenCallback) => void;
   handleInvalid?: (error: string) => void;
   handleSubmit?: () => void;
-  uppPublicToken: string;
-  environment: "sandbox" | "production";
+  uppPublicToken?: string;
+  environment?: "sandbox" | "production";
   autoFocus?: boolean;
   getFocus?: (callback: FocusCallback) => void;
+  singleUse?: boolean;
 }
 
 export default function CreditCardToken({
@@ -24,6 +25,7 @@ export default function CreditCardToken({
   handleSubmit,
   getFocus,
   autoFocus,
+  singleUse,
 }: CreditCardTokenProps) {
   const [paymentWidgetResult, setPaymentWidgetResult] = useState<PaymentWidgetResult>();
 
@@ -49,12 +51,16 @@ export default function CreditCardToken({
 
   const initialiseWidget = useCallback(async (ref: HTMLDivElement | null) => {
     if (!ref) return;
-    await loadQuestUppScript(environment);
-    const fetchedPaymentWidgetResult = await createPaymentWidget(ref, uppPublicToken, {
+    if (environment || uppPublicToken) {
+      if (environment && uppPublicToken) await loadQuestUppScript(environment, uppPublicToken);
+      else throw new Error("environment and uppPublicToken must be provided together");
+    }
+    const fetchedPaymentWidgetResult = await createPaymentWidget(ref, {
       invalidElement: undefined,
       skipFormHandling: true,
       handleInvalid,
       handleSubmit,
+      singleUse,
     });
     setPaymentWidgetResult(fetchedPaymentWidgetResult);
 

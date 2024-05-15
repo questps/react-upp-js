@@ -39,6 +39,11 @@ const meta = {
     },
     handleSubmit: { type: "function", description: "Called when the widget is submitted" },
     autoFocus: { type: "boolean", description: "If true the widget will be focused on load" },
+    singleUse: {
+      type: "boolean",
+      required: false,
+      description: "If false the token will be reusable otherwise the token can only be used once",
+    },
   },
   // Use `fn` to spy on the onClick arg, which will appear in the actions panel once invoked: https://storybook.js.org/docs/essentials/actions#action-args
   args: { getToken: fn(), handleInvalid: fn(), handleSubmit: fn(), getFocus: fn() },
@@ -51,7 +56,7 @@ type Story = StoryObj<typeof meta>;
 export const Sandbox: Story = {
   args: {
     environment: "sandbox",
-    uppPublicToken: "",
+    uppPublicToken: "test",
     autoFocus: true,
   },
 };
