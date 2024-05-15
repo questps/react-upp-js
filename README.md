@@ -49,6 +49,7 @@ export default function Home() {
           }}
           handleInvalid={setError}
           handleSubmit={submitToken}
+          singleUse={true}
           autoFocus
         />
       </div>
@@ -236,6 +237,7 @@ This code is a complete end to end example - (it contains the server code and th
              }}
              handleInvalid={setError}
              handleSubmit={submitToken}
+             singleUse={true}
              autoFocus
            />
          </div>

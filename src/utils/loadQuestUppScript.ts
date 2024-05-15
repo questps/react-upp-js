@@ -2,8 +2,15 @@ const SCRIPT_ID = "upp-credit-card-script";
 const PRODUCTION_URL = "https://cards.upp.qps.io/js/widget-v1.js";
 const SANDBOX_URL = "https://cards.sandbox.upp.qps.io/js/widget-v1.js";
 
-export function loadQuestUppScript(environment: "sandbox" | "production") {
-  return new Promise<void>((resolve, reject) => {
+let lastLoad: { environment: "sandbox" | "production" | undefined; publicToken: string | undefined };
+export let waitForUppScriptToLoad: Promise<void> = Promise.reject(new Error("loadQuestUppScript must be called"));
+
+export function loadQuestUppScript(environment: "sandbox" | "production", publicToken: string): Promise<void> {
+  if (lastLoad && (lastLoad.environment !== environment || lastLoad.publicToken !== publicToken))
+    throw new Error("loadQuestUppScript can only be called once with the same environment and public token");
+  if (lastLoad) return waitForUppScriptToLoad;
+
+  waitForUppScriptToLoad = new Promise<void>((resolve, reject) => {
     const url = environment === "sandbox" ? SANDBOX_URL : PRODUCTION_URL;
     const existingScript = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
     if (existingScript) {
@@ -11,16 +18,25 @@ export function loadQuestUppScript(environment: "sandbox" | "production") {
       resolve();
     }
 
+    lastLoad = { environment, publicToken };
     const script = document.createElement("script");
     script.id = SCRIPT_ID;
     script.src = url;
     script.onload = async () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if ((window as any).__questPaymentWidget?.questPaymentWidget) resolve();
-      else reject("JS failed to load");
+      const uppObject: any = (window as any).__questUpp;
+
+      if (uppObject) {
+        uppObject.uppInitialise(publicToken);
+        resolve();
+      } else reject(new Error("JS failed to load"));
+    };
+    script.onerror = () => {
+      reject(new Error("Failed to load script"));
     };
     document.head.appendChild(script);
   });
+  return waitForUppScriptToLoad;
 }
 
 export interface PaymentWidgetOptions {
@@ -54,15 +70,16 @@ export interface CreatePaymentWidget {
   focusClass?: string;
   invalidClass?: string;
   skipFormHandling?: boolean;
+  singleUse?: boolean;
+  publicUppToken?: string;
 }
 
-export function createPaymentWidget(
+export async function createPaymentWidget(
   selector: string | HTMLDivElement,
-  publicKey: string,
   options?: CreatePaymentWidget
-): PaymentWidgetResult {
+): Promise<PaymentWidgetResult> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const questWidget = (window as any).__questPaymentWidget?.questPaymentWidget;
+  const questWidget = (window as any).__questUpp?.questPaymentWidget;
   if (!questWidget) throw new Error("Quest widget not loaded");
-  return questWidget(selector, publicKey, options);
+  return questWidget(selector, options);
 }

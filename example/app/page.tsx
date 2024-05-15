@@ -37,6 +37,7 @@ export default function Home() {
           }}
           handleInvalid={setError}
           handleSubmit={submitToken}
+          singleUse={true}
           autoFocus
         />
       </div>
