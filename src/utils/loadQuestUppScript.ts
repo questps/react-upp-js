@@ -2,15 +2,23 @@ const SCRIPT_ID = "upp-credit-card-script";
 const PRODUCTION_URL = "https://cards.upp.qps.io/js/widget-v1.js";
 const SANDBOX_URL = "https://cards.sandbox.upp.qps.io/js/widget-v1.js";
 
-let lastLoad: { environment: "sandbox" | "production" | undefined; publicToken: string | undefined };
-export let waitForUppScriptToLoad: Promise<void> = Promise.reject(new Error("loadQuestUppScript must be called"));
+let lastLoad: {
+  environment: "sandbox" | "production" | undefined;
+  publicToken: string | undefined;
+};
+
+// Having a rejected promise outside of the function causes NextJS to trigger a 500 error. No idea why, seems like a NextJS bug.
+// Tested in NextJS 14.2.3 which is the latest at the time.
+export let waitForUppScriptToLoad: () => Promise<void> = () =>
+  Promise.reject(new Error("loadQuestUppScript must be called"));
 
 export function loadQuestUppScript(environment: "sandbox" | "production", publicToken: string): Promise<void> {
   if (lastLoad && (lastLoad.environment !== environment || lastLoad.publicToken !== publicToken))
     throw new Error("loadQuestUppScript can only be called once with the same environment and public token");
-  if (lastLoad) return waitForUppScriptToLoad;
 
-  waitForUppScriptToLoad = new Promise<void>((resolve, reject) => {
+  if (lastLoad) return waitForUppScriptToLoad();
+
+  const run = new Promise<void>((resolve, reject) => {
     const url = environment === "sandbox" ? SANDBOX_URL : PRODUCTION_URL;
     const existingScript = document.getElementById(SCRIPT_ID) as HTMLScriptElement | null;
     if (existingScript) {
@@ -36,7 +44,8 @@ export function loadQuestUppScript(environment: "sandbox" | "production", public
     };
     document.head.appendChild(script);
   });
-  return waitForUppScriptToLoad;
+  waitForUppScriptToLoad = () => run;
+  return waitForUppScriptToLoad();
 }
 
 export interface PaymentWidgetOptions {
