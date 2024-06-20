@@ -15,6 +15,7 @@ export interface CreditCardTokenProps {
   autoFocus?: boolean;
   getFocus?: (callback: FocusCallback) => void;
   singleUse?: boolean;
+  refresh?: string;
 }
 
 export default function CreditCardToken({
@@ -26,6 +27,7 @@ export default function CreditCardToken({
   getFocus,
   autoFocus,
   singleUse,
+  refresh,
 }: CreditCardTokenProps) {
   const [paymentWidgetResult, setPaymentWidgetResult] = useState<PaymentWidgetResult>();
 
@@ -86,6 +88,7 @@ export default function CreditCardToken({
         ref={initialiseWidget}
         style={paymentWidgetResult ? undefined : { visibility: "hidden", height: 0 }}
         className="widget"
+        key={refresh}
       ></div>
     </div>
   );

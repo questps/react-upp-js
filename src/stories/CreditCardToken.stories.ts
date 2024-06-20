@@ -44,6 +44,11 @@ const meta = {
       required: false,
       description: "If false the token will be reusable otherwise the token can only be used once",
     },
+    refresh: {
+      type: "string",
+      required: false,
+      description: "If specified the widget will refresh when the string changes",
+    },
   },
   // Use `fn` to spy on the onClick arg, which will appear in the actions panel once invoked: https://storybook.js.org/docs/essentials/actions#action-args
   args: { getToken: fn(), handleInvalid: fn(), handleSubmit: fn(), getFocus: fn() },
